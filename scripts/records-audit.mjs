@@ -64,9 +64,10 @@ export function check(root){
   const records=discover(root);
   const home=parseHTML(text(root,'public/index.html')).document;
   const readme=text(root,'README.md');
-  const map=readme.match(/<!-- record-map:start -->([\s\S]*?)<!-- record-map:end -->/);
+  const map=readme.match(/^## 공개 안내와 근거[ \t]*\r?\n([\s\S]*)/m)?.[1]
+    .split(/^#{1,2}[ \t]+/m,1)[0];
   requireValue(map,'README 기록 지도 구간 누락');
-  const mapUrls=[...map[1].matchAll(/\]\(([^)]+)\)/g)].map(m=>{try{return canonical(new URL(m[1],'https://han02eum.com').pathname);}catch{return '';}}).filter(recordUrl);
+  const mapUrls=[...map.matchAll(/\]\(([^)]+)\)/g)].map(m=>{try{return canonical(new URL(m[1],'https://han02eum.com').pathname);}catch{return '';}}).filter(recordUrl);
   const urls=records.map(item=>item.meta.url);
   for(const [label,listed] of [['홈',listedUrls(home)],['README',mapUrls]]){
     requireValue(urls.every(url=>listed.includes(url))&&listed.every(url=>urls.includes(url)),`${label}: 실제 기록 페이지와 링크 불일치`);
@@ -79,7 +80,7 @@ export function check(root){
       if(present) requireValue(!relative(realpathSync(root),realpathSync(resolved)).startsWith(`..${sep}`),`${path}: 저장소 밖 근거 경로`);
       if(!present&&meta.source_revision){try{git(root,['cat-file','-e',`${meta.source_revision}:${source.path}`]);present=true;}catch{}}
       requireValue(present,`${path}: 근거가 없음 — ${source.path}`);
-      requireValue(map[1].includes(source.path),`README: 근거 지도 누락 — ${source.path}`);
+      requireValue(map.includes(source.path),`README: 근거 지도 누락 — ${source.path}`);
     }
   }
   return [`check: 실제 기록 ${records.length}개 · 홈 링크 · README 지도 · 메타데이터 · 근거 경로 일치`];

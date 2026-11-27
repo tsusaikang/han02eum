@@ -14,7 +14,7 @@ function fixture(t){
   const meta={schema_version:1,title:'출처',description:'표본 설명',kind:'snapshot',as_of:'2026-09-10',updated_at:'2026-10-29T00:15:00+09:00',version:'v01',published_at:'2026-10-29T00:15:00+09:00',url,keywords:['자료'],sources:[{path:'docs/source.md',keywords:['COST']},{path:'data/'}]};
   const saveMeta=()=>write(page,`<script type="application/json" id="record-meta">${JSON.stringify(meta)}</script>`);
   saveMeta();write('public/index.html',`<a href="${url}">출처</a>`);
-  write('README.md',`<!-- record-map:start -->\n[출처](${url})\n docs/source.md data/\n<!-- record-map:end -->`);
+  write('README.md',`## 공개 안내와 근거\n\n[출처](${url})\n docs/source.md data/\n\n## 다른 자료\n`);
   write('docs/source.md','cost 100\nunrelated before\n');write('data/a.json','{}\n');
   git(root,'init','-q');git(root,'config','user.email','test@example.invalid');git(root,'config','user.name','Fixture');git(root,'add','.');git(root,'commit','-qm','initial');
   return {root,write,meta,saveMeta};
