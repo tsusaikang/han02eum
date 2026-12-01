@@ -1,5 +1,5 @@
 {
-  "rules_version": "2.0",
+  "rules_version": "2.1",
   "always_read": [
     "AGENTS.md",
     "docs/PROJECT_STATE.md",
